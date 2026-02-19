@@ -1,0 +1,14 @@
+import { createPublicClient, http } from 'viem';
+import { base } from 'viem/chains';
+
+let client: any = null;
+
+export function getClient() {
+  if (!client) {
+    client = createPublicClient({
+      chain: base,
+      transport: http(process.env.BASE_RPC_URL || 'https://mainnet.base.org'),
+    });
+  }
+  return client;
+}

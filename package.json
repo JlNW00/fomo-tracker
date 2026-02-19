@@ -1,0 +1,87 @@
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+export async function saveWallet(data: any) {
+  return await prisma.wallet.upsert({
+    where: { address: data.address },
+    update: {
+      confidenceScore: data.confidenceScore || 0,
+      lastActivity: new Date(),
+      totalTrades: data.totalTrades || 0,
+      totalVolume: data.totalVolume || 0,
+      uniqueTokensTraded: data.uniqueTokensTraded || 0,
+      avgTradeSize: data.avgTradeSize || 0,
+      pnl: data.pnl || 0,
+      winRate: data.winRate || 0,
+    },
+    create: {
+      address: data.address,
+      confidenceScore: data.confidenceScore || 0,
+      confirmedFomoUser: data.confirmedFomoUser || false,
+      firstSeen: new Date(),
+      lastActivity: new Date(),
+      totalTrades: data.totalTrades || 0,
+      totalVolume: data.totalVolume || 0,
+      uniqueTokensTraded: data.uniqueTokensTraded || 0,
+      avgTradeSize: data.avgTradeSize || 0,
+      pnl: data.pnl || 0,
+      winRate: data.winRate || 0,
+    },
+  });
+}
+
+export async function getWallet(address: string) {
+  return await prisma.wallet.findUnique({
+    where: { address },
+    include: {
+      transactions: {
+        orderBy: { timestamp: 'desc' },
+        take: 100,
+      },
+    },
+  });
+}
+
+export async function getTopWallets(limit: number = 50) {
+  return await prisma.wallet.findMany({
+    where: {
+      confidenceScore: { gte: 70 },
+    },
+    orderBy: [
+      { totalVolume: 'desc' },
+    ],
+    take: limit,
+  });
+}
+
+export async function getWalletCount() {
+  return await prisma.wallet.count({
+    where: {
+      confidenceScore: { gte: 70 },
+    },
+  });
+}
+
+export async function updateIndexerState(lastBlock: bigint) {
+  return await prisma.indexerState.upsert({
+    where: { id: 1 },
+    update: {
+      lastBlock,
+      lastUpdated: new Date(),
+    },
+    create: {
+      id: 1,
+      lastBlock,
+      lastUpdated: new Date(),
+    },
+  });
+}
+
+export async function getIndexerState() {
+  return await prisma.indexerState.findUnique({
+    where: { id: 1 },
+  });
+}
+
+export { prisma };

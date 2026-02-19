@@ -1,0 +1,3 @@
+DATABASE_URL="postgresql://user:password@localhost:5432/fomo"
+BASE_RPC_URL="https://base-mainnet.g.alchemy.com/v2/YOUR_KEY"
+PORT=3000
